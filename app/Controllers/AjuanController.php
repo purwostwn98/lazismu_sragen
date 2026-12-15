@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\AjuanNotifier;
+use App\Libraries\UploadGuard;
 use App\Models\AjuanModel;
 use App\Models\BentukPenyerahanModel;
 use App\Models\BeritaAcaraModel;
@@ -217,6 +218,22 @@ class AjuanController extends BaseController
 
         if (!$this->validate($valid)) {
             session()->setFlashdata('gagal', implode(' ', $this->validator->getErrors()));
+
+            return redirect()->back()->withInput();
+        }
+
+        // Checked as a whole BEFORE anything is saved, so a bad file can't
+        // leave behind an ajuan with some of its attachments missing.
+        $galatFile = UploadGuard::periksa($this->request, [
+            'file_formulir' => 'Formulir',
+            'file_proposal' => 'Proposal',
+            'file_memo'     => 'Memo',
+            'foto_ktp'      => 'Foto KTP',
+            'foto_kk'       => 'Foto KK',
+        ]);
+
+        if ($galatFile) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
 
             return redirect()->back()->withInput();
         }
@@ -558,6 +575,14 @@ class AjuanController extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
+        $galatFile = UploadGuard::periksa($this->request, ['file_surat_tugas' => 'File bukti']);
+
+        if ($galatFile) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
+
+            return redirect()->to(base_url('ajuan/' . $suratTugas['nomor_ajuan']));
+        }
+
         $file = $this->moveUpload('file_surat_tugas', 'surat_tugas');
 
         if ($file) {
@@ -694,6 +719,14 @@ class AjuanController extends BaseController
 
         if (!$beritaAcara) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $galatFile = UploadGuard::periksa($this->request, ['file_berita_acara' => 'File bukti']);
+
+        if ($galatFile) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
+
+            return redirect()->back();
         }
 
         $file = $this->moveUpload('file_berita_acara', 'berita_acara');
@@ -1443,6 +1476,14 @@ class AjuanController extends BaseController
 
     public function storeDokumentasi(string $nomorAjuan)
     {
+        $galatFile = UploadGuard::periksa($this->request, ['nama_file' => 'File dokumentasi']);
+
+        if ($galatFile) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
+
+            return redirect()->to(base_url('ajuan/' . $nomorAjuan));
+        }
+
         $namaFile = $this->moveUpload('nama_file', 'dokumentasi');
 
         if ($namaFile) {
@@ -1457,6 +1498,14 @@ class AjuanController extends BaseController
 
     public function storeKuitansi(string $nomorAjuan)
     {
+        $galatFile = UploadGuard::periksa($this->request, ['nama' => 'File kuitansi']);
+
+        if ($galatFile) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
+
+            return redirect()->to(base_url('ajuan/' . $nomorAjuan));
+        }
+
         $namaFile = $this->moveUpload('nama', 'kuitansi');
 
         if ($namaFile) {
@@ -1492,7 +1541,8 @@ class AjuanController extends BaseController
         /** @var UploadedFile|null $file */
         $file = $this->request->getFile($field);
 
-        if ($file === null || !$file->isValid() || $file->hasMoved()) {
+        // Last line of defence: never store a file that breaks the upload policy.
+        if (!UploadGuard::aman($file)) {
             return null;
         }
 

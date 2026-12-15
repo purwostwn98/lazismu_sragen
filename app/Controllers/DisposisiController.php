@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\FormB2Reader;
+use App\Libraries\UploadGuard;
 use App\Models\AjuanModel;
 use App\Models\DisposisiDokumenModel;
 use App\Models\DisposisiModel;
@@ -521,15 +522,6 @@ class DisposisiController extends BaseController
                 'rules'  => 'required',
                 'errors' => ['required' => '{field} wajib diisi'],
             ],
-            'dokumentasi' => [
-                'label'  => 'Dokumentasi',
-                'rules'  => 'permit_empty|max_size[dokumentasi,2048]|ext_in[dokumentasi,pdf,jpg,jpeg]|mime_in[dokumentasi,application/pdf,image/jpeg,image/jpg]',
-                'errors' => [
-                    'max_size' => '{field} maksimal 2 MB',
-                    'ext_in'   => '{field} harus berformat PDF atau JPEG',
-                    'mime_in'  => '{field} harus berformat PDF atau JPEG',
-                ],
-            ],
             'rekomendasi' => [
                 'label'  => 'Rekomendasi',
                 'rules'  => 'required|in_list[0,1]',
@@ -544,6 +536,14 @@ class DisposisiController extends BaseController
 
         if (!$this->validate($valid)) {
             session()->setFlashdata('gagal', implode(' ', $this->validator->getErrors()));
+
+            return redirect()->to($redirectUrl);
+        }
+
+        $galatFile = UploadGuard::periksa($this->request, ['dokumentasi' => 'Dokumentasi']);
+
+        if ($galatFile) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
 
             return redirect()->to($redirectUrl);
         }
@@ -747,7 +747,8 @@ class DisposisiController extends BaseController
         /** @var UploadedFile|null $file */
         $file = $this->request->getFile($field);
 
-        if ($file === null || !$file->isValid() || $file->hasMoved()) {
+        // Last line of defence: never store a file that breaks the upload policy.
+        if (!UploadGuard::aman($file)) {
             return null;
         }
 

@@ -170,7 +170,7 @@ $tglPenyerahan = explode('-', $beritaAcara['tanggal_penyerahan']);
         </div>
         <div class="modal-body">
           <label class="form-label">File Berita Acara (pdf/jpg/png)</label>
-          <input type="file" name="file_berita_acara" class="form-control" required />
+          <input type="file" name="file_berita_acara" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" required />
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Batal</button>

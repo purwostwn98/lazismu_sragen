@@ -86,7 +86,7 @@ $penghasilan = $penghasilan ?? [];
           </div>
           <div class="col-md-12 mb-3">
             <label class="form-label">Formulir Analisa (opsional)</label>
-            <input type="file" name="file_formulir" class="form-control" />
+            <input type="file" name="file_formulir" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" />
           </div>
         </div>
         <div class="col-12 mb-3" id="syaratProgramBox" style="display: none;">
@@ -99,7 +99,7 @@ $penghasilan = $penghasilan ?? [];
 
         <div class="col-md-12 mb-3">
           <label class="form-label">Proposal <span class="text-danger">*</span></label>
-          <input type="file" name="file_proposal" class="form-control" required />
+          <input type="file" name="file_proposal" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" required />
           <small class="text-body-secondary">Wajib diunggah dan harus memuat seluruh syarat kegiatan yang dipilih. Format .pdf maksimal 2 MB</small>
         </div>
       </div>
@@ -253,12 +253,12 @@ $penghasilan = $penghasilan ?? [];
         </div>
         <div class="col-md-3 mb-3">
           <label class="form-label">Foto KTP</label>
-          <input type="file" name="foto_ktp" class="form-control" />
+          <input type="file" name="foto_ktp" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" />
           <small class="text-body-secondary">Kosongkan jika sudah pernah diunggah sebelumnya.</small>
         </div>
         <div class="col-md-3 mb-3">
           <label class="form-label">Foto KK</label>
-          <input type="file" name="foto_kk" class="form-control" />
+          <input type="file" name="foto_kk" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" />
           <small class="text-body-secondary">Kosongkan jika sudah pernah diunggah sebelumnya.</small>
         </div>
       </div>

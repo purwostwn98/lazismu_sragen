@@ -6,6 +6,7 @@ use App\Models\IndividuModel;
 use App\Models\LembagaModel;
 use App\Models\MasterIndividuModel;
 use App\Models\MasterLembagaModel;
+use App\Libraries\UploadGuard;
 use App\Models\PekerjaanModel;
 use App\Models\PenghasilanModel;
 use App\Models\ProvinsiModel;
@@ -95,6 +96,8 @@ class MustahikController extends BaseController
     {
         if (!$this->validate($this->individuRules())) {
             session()->setFlashdata('gagal', implode(' ', $this->validator->getErrors()));
+        } elseif ($galatFile = UploadGuard::periksa($this->request, ['foto_ktp' => 'Foto KTP', 'foto_kk' => 'Foto KK'])) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
         } else {
             $data        = $this->individuPostData();
             $data['nik'] = $this->request->getPost('nik');
@@ -119,6 +122,8 @@ class MustahikController extends BaseController
     {
         if (!$this->validate($this->individuRules($nik))) {
             session()->setFlashdata('gagal', implode(' ', $this->validator->getErrors()));
+        } elseif ($galatFile = UploadGuard::periksa($this->request, ['foto_ktp' => 'Foto KTP', 'foto_kk' => 'Foto KK'])) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
         } else {
             $data = $this->individuPostData();
 
@@ -292,7 +297,8 @@ class MustahikController extends BaseController
         /** @var UploadedFile|null $file */
         $file = $this->request->getFile($field);
 
-        if ($file === null || !$file->isValid() || $file->hasMoved()) {
+        // Last line of defence: never store a file that breaks the upload policy.
+        if (!UploadGuard::aman($file)) {
             return null;
         }
 

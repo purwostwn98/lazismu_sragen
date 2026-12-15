@@ -1021,7 +1021,7 @@ $statusLabels = array_column($statusList, 'keterangan_status', 'id_status');
                 <?= csrf_field() ?>
                 <div class="col-md-8">
                   <label class="form-label">Unggah Bukti Surat Tugas / Hasil Survey</label>
-                  <input type="file" name="file_surat_tugas" class="form-control" required />
+                  <input type="file" name="file_surat_tugas" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" required />
                 </div>
                 <div class="col-md-4">
                   <button type="submit" class="btn btn-primary w-100">Unggah</button>
@@ -1242,7 +1242,7 @@ $statusLabels = array_column($statusList, 'keterangan_status', 'id_status');
                 <?= csrf_field() ?>
                 <div class="col-md-8">
                   <label class="form-label">Unggah Bukti / Salinan Bertandatangan</label>
-                  <input type="file" name="file_berita_acara" class="form-control" required />
+                  <input type="file" name="file_berita_acara" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" required />
                 </div>
                 <div class="col-md-4">
                   <button type="submit" class="btn btn-primary w-100">Unggah</button>
@@ -1283,7 +1283,7 @@ $statusLabels = array_column($statusList, 'keterangan_status', 'id_status');
           <?= csrf_field() ?>
           <div class="col-md-5">
             <label class="form-label">File</label>
-            <input type="file" name="nama_file" class="form-control" required />
+            <input type="file" name="nama_file" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" required />
           </div>
           <div class="col-md-5">
             <label class="form-label">Catatan</label>
@@ -1322,7 +1322,7 @@ $statusLabels = array_column($statusList, 'keterangan_status', 'id_status');
           <?= csrf_field() ?>
           <div class="col-md-5">
             <label class="form-label">File</label>
-            <input type="file" name="nama" class="form-control" required />
+            <input type="file" name="nama" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" required />
           </div>
           <div class="col-md-5">
             <label class="form-label">Catatan</label>

@@ -180,7 +180,7 @@ if (!function_exists('mustahikFields')) {
     </div>
     <div class="col-md-6 mb-3">
       <label class="form-label">Foto KTP</label>
-      <input type="file" name="foto_ktp" class="form-control" />
+      <input type="file" name="foto_ktp" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" />
       <?php if (!empty($m['foto_ktp'])): ?>
         <small class="text-body-secondary">
           Kosongkan jika tidak ingin mengganti. <a href="<?= base_url('mustahik/individu/' . $m['nik'] . '/dokumen/ktp') ?>" target="_blank">Lihat KTP saat ini</a>.
@@ -189,7 +189,7 @@ if (!function_exists('mustahikFields')) {
     </div>
     <div class="col-md-6 mb-3">
       <label class="form-label">Foto KK</label>
-      <input type="file" name="foto_kk" class="form-control" />
+      <input type="file" name="foto_kk" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" />
       <?php if (!empty($m['foto_kk'])): ?>
         <small class="text-body-secondary">
           Kosongkan jika tidak ingin mengganti. <a href="<?= base_url('mustahik/individu/' . $m['nik'] . '/dokumen/kk') ?>" target="_blank">Lihat KK saat ini</a>.

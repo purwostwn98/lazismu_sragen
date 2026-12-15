@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\AjuanNotifier;
+use App\Libraries\UploadGuard;
 use App\Models\AjuanModel;
 use App\Models\IndividuModel;
 use App\Models\KategoriProgramModel;
@@ -236,6 +237,21 @@ class PengajuanController extends BaseController
 
         if (!$this->validate($valid)) {
             session()->setFlashdata('gagal', implode(' ', $this->validator->getErrors()));
+
+            return redirect()->to(base_url('pengajuan/formulir?nik=' . $nik))->withInput();
+        }
+
+        // Checked as a whole BEFORE anything is saved, so a bad file can't
+        // leave behind an ajuan with some of its attachments missing.
+        $galatFile = UploadGuard::periksa($this->request, [
+            'file_formulir' => 'Formulir',
+            'file_proposal' => 'Proposal',
+            'foto_ktp'      => 'Foto KTP',
+            'foto_kk'       => 'Foto KK',
+        ]);
+
+        if ($galatFile) {
+            session()->setFlashdata('gagal', implode(' ', $galatFile));
 
             return redirect()->to(base_url('pengajuan/formulir?nik=' . $nik))->withInput();
         }
@@ -477,7 +493,8 @@ class PengajuanController extends BaseController
     {
         $file = $this->request->getFile($field);
 
-        if ($file === null || !$file->isValid() || $file->hasMoved()) {
+        // Last line of defence: never store a file that breaks the upload policy.
+        if (!UploadGuard::aman($file)) {
             return null;
         }
 

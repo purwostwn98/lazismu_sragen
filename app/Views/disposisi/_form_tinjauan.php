@@ -58,9 +58,9 @@ $placeholder = $placeholder ?? 'Tuliskan hasil tinjauan...';
             </a>
           </div>
         <?php endif; ?>
-        <input type="file" name="dokumentasi" class="form-control" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" />
+        <input type="file" name="dokumentasi" class="form-control" accept="<?= \App\Libraries\UploadGuard::ACCEPT ?>" />
         <div class="form-text">
-          Format PDF atau JPEG, maksimal 2 MB.
+          Format PDF, JPG, atau PNG, maksimal 2 MB.
           <?= $latest ? ' Kosongkan jika tidak ingin mengubah dokumentasi.' : '' ?>
         </div>
       </div>
